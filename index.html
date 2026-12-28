@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f0e7">
+<title>Mein Zuhause – Putzplan</title>
+<style>
+:root {
+  --bg:#f4f0e7; --card:#fffdf8; --green:#71866c;
+  --dark:#40533e; --light:#e5ebdf; --text:#45483f;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  background:var(--light); padding:28px 20px;
+  border-radius:0 0 28px 28px;
+}
+header h1 {margin:0;color:var(--dark);font-size:27px}
+header p {margin:7px 0 0;color:#697665}
+main {max-width:650px;margin:auto;padding:18px}
+nav {display:flex;gap:7px;margin-bottom:18px}
+nav button {
+  flex:1;border:0;border-radius:12px;padding:12px 4px;
+  background:#e5e3d9;color:var(--dark);font-weight:600;
+}
+nav button.active {background:var(--green);color:white}
+.card {
+  background:var(--card);padding:19px;border-radius:19px;
+  margin-bottom:15px;box-shadow:0 2px 10px #00000008;
+}
+h2 {font-size:20px;color:var(--dark);margin:0 0 12px}
+h3 {font-size:16px;color:var(--dark);margin:16px 0 9px}
+.muted {color:#85877d;font-size:13px}
+.task {
+  display:flex;align-items:center;gap:11px;
+  padding:12px 0;border-bottom:1px solid #eeece4;
+}
+.task:last-child {border-bottom:0}
+.task input {width:21px;height:21px;accent-color:var(--green)}
+.task input:checked + span {
+  text-decoration:line-through;color:#9b9d92;
+}
+.progress {
+  height:9px;background:#e8e8df;border-radius:20px;overflow:hidden;
+  margin:12px 0;
+}
+.bar {height:100%;background:var(--green);width:0}
+.stat {font-size:13px;color:#777}
+button.reset {
+  border:0;background:#e9e9df;color:var(--dark);
+  padding:11px 15px;border-radius:12px;margin-top:12px;
+}
+footer {text-align:center;padding:20px;color:#85877d;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:30px">🏡</div>
+  <h1>Mein Zuhause</h1>
+  <p>Dein Zuhause. Deine Aufgaben. Dein Tempo. 🌿</p>
+  <p id="today"></p>
+</header>
+<main>
+<nav>
+  <button class="active" data-tab="today">Heute</button>
+  <button data-tab="week">Woche</button>
+  <button data-tab="month">Monat</button>
+</nav>
+<section id="today" class="view">
+  <div class="card">
+    <h2>Dein heutiger Putzplan</h2>
+    <div class="muted">Dein Richtwert: 30 Minuten</div>
+    <div class="progress"><div class="bar" id="todaybar"></div></div>
+    <div class="stat" id="todaycount"></div>
+  </div>
+  <div class="card">
+    <h2>🌸 Tägliche Routine</h2>
+    <div id="daily"></div>
+  </div>
+  <div class="card">
+    <h2 id="focusTitle">Deine Tagesaufgabe</h2>
+    <div id="focus"></div>
+  </div>
+  <div class="card">
+    <h2>🧺 Wäsche</h2>
+    <div id="laundry"></div>
+  </div>
+</section>
+<section id="week" class="view" hidden>
+  <div class="card">
+    <h2>Deine Woche</h2>
+    <p class="muted">Feste Putztage: Montag bis Freitag.</p>
+    <div id="weeklist"></div>
+  </div>
+  <div class="card">
+    <h2>🌿 Samstag – flexibel</h2>
+    <div id="saturday"></div>
+    <p class="muted">Gartenarbeit oder liegengebliebene Aufgaben.</p>
+  </div>
+  <div class="card">
+    <h2>☀️ Sonntag – Ruhetag</h2>
+    <p>Heute bleibt der Putzplan geschlossen. Genieße deinen freien Tag!</p>
+  </div>
+</section>
+<section id="month" class="view" hidden>
+  <div class="card">
+    <h2>🗓️ Monatsaufgaben</h2>
+    <p class="muted">Verteile die gründlichen Aufgaben auf vier Wochen.</p>
+    <div id="monthly"></div>
+  </div>
+</section>
+</main>
+<footer>Mit Liebe für dein Zuhause gestaltet 🤍</footer>
+<script>
+const dailyTasks = [
+"Betten machen und Schlafzimmer lüften",
+"Küche aufräumen und Arbeitsflächen abwischen",
+"Spülmaschine ein- oder ausräumen",
+"Esstisch und sichtbare Ablagen abwischen",
+"Gegenstände wegräumen",
+"Bei Bedarf kurz saugen"
+];
+const days = [
+["Montag","Badezimmer & Gäste-WC",[
+"Waschbecken und Armaturen reinigen","Spiegel putzen",
+"Toilette reinigen","Dusche und Badewanne säubern",
+"Oberflächen abwischen","Böden saugen und wischen"]],
+["Dienstag","Schlafzimmer & Ankleidezimmer",[
+"Staubwischen","Nachttische und Kommoden reinigen",
+"Kleidung aufräumen","Spiegel putzen","Boden saugen",
+"Bettwäsche bei Bedarf wechseln"]],
+["Mittwoch","Küche",[
+"Arbeitsflächen reinigen","Herd und Kochfeld putzen",
+"Spüle und Armaturen reinigen","Schrankfronten abwischen",
+"Griffe reinigen","Boden saugen und wischen"]],
+["Donnerstag","Wohnzimmer & Flur",[
+"Möbel staubwischen","Couchtisch reinigen",
+"Sofakissen aufschütteln","Spiegel und Glasflächen putzen",
+"Flur aufräumen","Böden saugen und wischen"]],
+["Freitag","Büro & Yoga-Raum",[
+"Schreibtisch abwischen","Bildschirm und Tastatur reinigen",
+"Unterlagen sortieren","Yogamatte reinigen",
+"Yoga-Zubehör aufräumen","Boden saugen"]]
+];
+const laundry = [
+"Nach Bedarf: Wäsche sortieren und waschen",
+"Wäsche aufhängen oder trocknen",
+"Wäsche zusammenlegen und verräumen"
+];
+const saturday = [
+"Gartenarbeit","Liegengebliebene Aufgaben nachholen",
+"Zusätzliche Reinigungsarbeiten","Wäsche fertigstellen"
+];
+const monthly = [
+["1. Woche",["Kühlschrank gründlich reinigen","Küchenschubladen auswischen","Backofen reinigen"]],
+["2. Woche",["Fenster im Erdgeschoss putzen","Türen und Griffe abwischen","Fußleisten im Erdgeschoss reinigen"]],
+["3. Woche",["Fenster im Obergeschoss putzen","Fußleisten im Obergeschoss reinigen","Spinnweben entfernen"]],
+["4. Woche",["Küchenschränke innen reinigen","Heizkörper abstauben","Badfugen gründlich reinigen"]]
+];
+const date = new Date();
+const dateKey = d => d.toLocaleDateString("sv-SE");
+const todayKey = dateKey(date);
+const monthKey = todayKey.slice(0,7);
+const weekday = (date.getDay()+6)%7;
+const weekStart = new Date(date);
+weekStart.setDate(date.getDate()-weekday);
+const weekKey = dateKey(weekStart);
+const dayName = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][date.getDay()];
+document.getElementById("today").textContent =
+date.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function getDone(key) {
+ try { return JSON.parse(localStorage.getItem("putzplan-"+key)||"{}"); }
+ catch(e) { return {}; }
+}
+function setDone(key,id,value) {
+ const data=getDone(key); data[id]=value;
+ localStorage.setItem("putzplan-"+key,JSON.stringify(data));
+ updateProgress();
+}
+function checkbox(label,key,id) {
+ const input=document.createElement("input");
+ input.type="checkbox";
+ input.checked=!!getDone(key)[id];
+ input.addEventListener("change",()=>setDone(key,id,input.checked));
+ const span=document.createElement("span");
+ span.textContent=label;
+ const div=document.createElement("label");
+ div.className="task";
+ div.append(input,span);
+ return div;
+}
+function renderList(target,items,key,prefix="") {
+ const el=document.getElementById(target);
+ el.innerHTML="";
+ items.forEach((item,i)=>el.appendChild(
+ checkbox(item,key,prefix+i)
+ ));
+}
+function updateProgress() {
+ const tasks=dailyTasks.length+
+ (days[weekday] ? days[weekday][2].length : 0);
+ let count=0;
+ dailyTasks.forEach((_,i)=>{if(getDone(todayKey)["d"+i])count++});
+ if(days[weekday]) days[weekday][2].forEach((_,i)=>{
+ if(getDone(todayKey)["f"+i])count++;
+ });
+ document.getElementById("todaybar").style.width=
+ (count/tasks*100)+"%";
+ document.getElementById("todaycount").textContent=
+ count+" von "+tasks+" Aufgaben erledigt";
+}
+renderList("daily",dailyTasks,todayKey,"d");
+if(weekday<5) {
+ document.getElementById("focusTitle").textContent=
+ days[weekday][0]+" – "+days[weekday][1];
+ renderList("focus",days[weekday][2],todayKey,"f");
+} else {
+ document.getElementById("focusTitle").textContent=
+ "Heute ist dein freier Tag 🌿";
+ document.getElementById("focus").textContent=
+ "Keine festen Putzaufgaben heute.";
+}
+renderList("laundry",laundry,todayKey,"w");
+const weeklist=document.getElementById("weeklist");
+days.forEach((day,i)=>{
+ const heading=document.createElement("h3");
+ heading.textContent=day[0]+" – "+day[1];
+ weeklist.append(heading);
+ const dateForDay=new Date(weekStart);
+ dateForDay.setDate(weekStart.getDate()+i);
+ const key=dateKey(dateForDay);
+ day[2].forEach((task,j)=>weeklist.append(
+ checkbox(task,key,"f"+j)
+ ));
+});
+renderList("saturday",saturday,todayKey,"s");
+const monthEl=document.getElementById("monthly");
+monthly.forEach((group,i)=>{
+ const heading=document.createElement("h3");
+ heading.textContent=group[0];
+ monthEl.append(heading);
+ group[1].forEach((task,j)=>monthEl.append(
+ checkbox(task,monthKey,"m"+i+"-"+j)
+ ));
+});
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ document.querySelectorAll(".view").forEach(v=>v.hidden=true);
+ button.classList.add("active");
+ document.getElementById(button.dataset.tab).hidden=false;
+ });
+});
+updateProgress();
+</script>
+</body>
+</html>
